@@ -55,7 +55,7 @@ class CashierScreen extends StatelessWidget {
                           itemCount: productProvider.categories.length,
                           itemBuilder: (context, index) {
                             final cat = productProvider.categories[index];
-                            final isSelected = productProvider.selectedCategory == cat.id;
+                            final isSelected = productProvider.selectedCategory.toString() == cat.id.toString();
                             return Padding(
                               padding: const EdgeInsets.only(right: 8.0),
                               child: ChoiceChip(

@@ -13,7 +13,7 @@ class TransactionsScreen extends StatefulWidget {
 }
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
-  DateTime? _selectedDate;
+  DateTime? _selectedDate = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         ? allTransactions
         : allTransactions.where((tx) {
             final dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate!);
-            return tx.createdAt.contains(dateStr);
+            return tx.createdAt.contains(dateStr) || tx.dateStr == dateStr;
           }).toList();
 
     final totalOmzet = filteredTransactions.fold(0.0, (sum, tx) => sum + tx.totalAmount);
@@ -148,7 +148,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           child: const Icon(Icons.receipt, color: Colors.indigo),
                         ),
                         title: Text(tx.transactionNo, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                        subtitle: Text('${langProvider.tr("cashier")}: ${tx.cashierName} | ${langProvider.tr("type")}: ${tx.orderType}\n${langProvider.tr("date")}: ${tx.createdAt}'),
+                        subtitle: Text('${langProvider.tr("cashier")}: ${tx.cashierName} | ${langProvider.tr("customer")}: ${tx.customerName.isEmpty ? "Pelanggan Umum" : tx.customerName}\n${langProvider.tr("date")}: ${tx.createdAt}'),
                         trailing: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.end,

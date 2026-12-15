@@ -15,7 +15,7 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen> {
   double _cogsPercent = 45.0;
   double _opexEstimate = 100000.0;
-  DateTime? _selectedReportDate;
+  DateTime? _selectedReportDate = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final filteredTransactions = _selectedReportDate == null
         ? posProvider.transactionsHistory
         : posProvider.transactionsHistory
-            .where((tx) => tx.createdAt.contains(dateFormat.format(_selectedReportDate!)))
+            .where((tx) => tx.createdAt.contains(dateFormat.format(_selectedReportDate!)) || tx.dateStr == dateFormat.format(_selectedReportDate!))
             .toList();
 
     final totalSales = filteredTransactions.fold(0.0, (sum, tx) => sum + tx.totalAmount);

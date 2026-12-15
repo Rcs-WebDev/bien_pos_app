@@ -92,11 +92,12 @@ class LanguageProvider extends ChangeNotifier {
       'no_products_found': 'Tidak ada produk ditemukan',
       'cart_title': 'Keranjang',
       'clear_cart_tooltip': 'Kosongkan Keranjang',
-      'order_type_dine_in': 'DINE-IN (1 Pax)',
+      'order_type_dine_in': 'DINE-IN',
       'order_type_takeaway': 'TAKEAWAY',
       'order_type_online': 'ONLINE DELIVERY',
       'cart_empty_title': 'Keranjang masih kosong',
-      'cart_empty_desc': 'Pilih produk dari katalog untuk ditambahkan ke transaksi',
+      'cart_empty_desc':
+          'Pilih produk dari katalog untuk ditambahkan ke transaksi',
       'checkout_btn': 'BAYAR SEKARANG',
       'subtotal': 'Subtotal',
       'tax': 'Pajak',
@@ -108,8 +109,9 @@ class LanguageProvider extends ChangeNotifier {
       // Payment Dialog
       'payment_title': 'Pembayaran POS',
       'total_due_banner': 'TOTAL HARUS DIBAYAR',
-      'customer_name': 'Nama Customer',
-      'customer_name_hint': 'Masukkan nama customer (opsional)',
+      'customer_name': 'Nama Customer *',
+      'customer_name_hint': 'Masukkan nama customer (Wajib)',
+      'customer_required_err': 'Nama customer wajib diisi sebelum menyelesaikan transaksi!',
       'payment_method': 'Metode Pembayaran',
       'cash': 'CASH',
       'qris_bca': 'QRIS BCA',
@@ -139,10 +141,16 @@ class LanguageProvider extends ChangeNotifier {
       'status_success': 'Status: SUKSES',
       'receipt_copy_count': 'Jumlah Copy Struk:',
       'connect_printer_title': 'Sambungkan Printer',
-      'connect_printer_desc': 'Silakan buka Pengaturan Bluetooth HP Anda untuk menyalakan Bluetooth & memasangkan (pairing) printer thermal.',
+      'connect_printer_desc':
+          'Silakan buka Pengaturan Bluetooth HP Anda untuk menyalakan Bluetooth & memasangkan (pairing) printer thermal.',
       'pair_on_phone': 'Pasangkan di HP',
-      'printer_connect_failed': 'Gagal terhubung ke Printer Bluetooth. Pastikan Bluetooth aktif & printer terpasang.',
-      'sending_print_job': 'Mengirim perintah cetak ({copyText}) ke Printer Bluetooth... (Struk #{no})',
+      'printer_connect_failed':
+          'Gagal terhubung ke Printer Bluetooth. Pastikan Bluetooth aktif & printer terpasang.',
+      'sending_print_job':
+          'Mengirim perintah cetak ({copyText}) ke Printer Bluetooth... (Struk #{no})',
+      'simulate_print': 'Uji Simulasi Cetak',
+      'simulate_print_success':
+          '✅ SIMULASI CETAK BERHASIL! Format Struk ESC/POS #{no} valid ({copyText}). Siap dicetak ke printer Bluetooth thermal 58mm/80mm.',
 
       // Products Screen
       'products_title': 'Manajemen Produk & Stok',
@@ -262,12 +270,15 @@ class LanguageProvider extends ChangeNotifier {
       'indonesian': 'Bahasa Indonesia 🇮🇩',
       'english': 'English 🇬🇧',
       'receipt_settings': 'Pengaturan Struk Kasir',
-      'receipt_settings_desc': 'Atur informasi header, nama kasir default, dan footer yang akan tercetak pada struk.',
+      'receipt_settings_desc':
+          'Atur informasi header, nama kasir default, dan footer yang akan tercetak pada struk.',
       'receipt_header': 'Header Struk (Nama Toko & Alamat)',
-      'receipt_header_hint': 'Contoh:\nBIEN POS\nJl. Malioboro No. 45, Yogyakarta\nTelp: 0812-3456-7890',
+      'receipt_header_hint':
+          'Contoh:\nBIEN POS\nJl. Malioboro No. 45, Yogyakarta\nTelp: 0812-3456-7890',
       'cashier_default_name': 'Nama Kasir Default',
       'receipt_footer': 'Footer Struk (Pesan Terima Kasih)',
-      'receipt_footer_hint': 'Contoh:\n--- Terima Kasih atas Kunjungan Anda ---',
+      'receipt_footer_hint':
+          'Contoh:\n--- Terima Kasih atas Kunjungan Anda ---',
       'save_receipt_settings': 'SIMPAN PENGATURAN STRUK',
       'settings_saved': 'Pengaturan berhasil disimpan!',
       'app_version': 'Versi Aplikasi',
@@ -311,7 +322,7 @@ class LanguageProvider extends ChangeNotifier {
       'no_products_found': 'No products found',
       'cart_title': 'Cart',
       'clear_cart_tooltip': 'Clear Cart',
-      'order_type_dine_in': 'DINE-IN (1 Pax)',
+      'order_type_dine_in': 'DINE-IN',
       'order_type_takeaway': 'TAKEAWAY',
       'order_type_online': 'ONLINE DELIVERY',
       'cart_empty_title': 'Cart is empty',
@@ -327,8 +338,9 @@ class LanguageProvider extends ChangeNotifier {
       // Payment Dialog
       'payment_title': 'POS Payment',
       'total_due_banner': 'TOTAL AMOUNT DUE',
-      'customer_name': 'Customer Name',
-      'customer_name_hint': 'Enter customer name (optional)',
+      'customer_name': 'Customer Name *',
+      'customer_name_hint': 'Enter customer name (Required)',
+      'customer_required_err': 'Customer name is required before completing transaction!',
       'payment_method': 'Payment Method',
       'cash': 'CASH',
       'qris_bca': 'QRIS BCA',
@@ -358,10 +370,16 @@ class LanguageProvider extends ChangeNotifier {
       'status_success': 'Status: SUCCESS',
       'receipt_copy_count': 'Receipt Copies:',
       'connect_printer_title': 'Connect Printer',
-      'connect_printer_desc': 'Please open your phone Bluetooth settings to turn on Bluetooth & pair thermal printer.',
+      'connect_printer_desc':
+          'Please open your phone Bluetooth settings to turn on Bluetooth & pair thermal printer.',
       'pair_on_phone': 'Pair on Phone',
-      'printer_connect_failed': 'Failed to connect to Bluetooth Printer. Ensure Bluetooth is active & printer paired.',
-      'sending_print_job': 'Sending print command ({copyText}) to Bluetooth Printer... (Receipt #{no})',
+      'printer_connect_failed':
+          'Failed to connect to Bluetooth Printer. Ensure Bluetooth is active & printer paired.',
+      'sending_print_job':
+          'Sending print command ({copyText}) to Bluetooth Printer... (Receipt #{no})',
+      'simulate_print': 'Simulate Print Test',
+      'simulate_print_success':
+          '✅ PRINT SIMULATION SUCCESS! ESC/POS Receipt format #{no} valid ({copyText}). Ready for 58mm/80mm thermal printer.',
 
       // Products Screen
       'products_title': 'Product & Stock Management',
@@ -404,7 +422,8 @@ class LanguageProvider extends ChangeNotifier {
       'change_photo_device': 'Change Product Photo from Device',
       'upload_gallery': 'Upload from Gallery / File',
       'photo_success_snack': 'Photo selected successfully from device!',
-      'product_updated_snack': 'Product details for "{name}" updated successfully!',
+      'product_updated_snack':
+          'Product details for "{name}" updated successfully!',
       'barcode': 'Barcode',
 
       // Transactions Screen
@@ -481,9 +500,11 @@ class LanguageProvider extends ChangeNotifier {
       'indonesian': 'Indonesian 🇮🇩',
       'english': 'English 🇬🇧',
       'receipt_settings': 'Cashier Receipt Settings',
-      'receipt_settings_desc': 'Configure header, default cashier name, and footer printed on receipts.',
+      'receipt_settings_desc':
+          'Configure header, default cashier name, and footer printed on receipts.',
       'receipt_header': 'Receipt Header (Store Name & Address)',
-      'receipt_header_hint': 'Example:\nBIEN POS\nJl. Malioboro No. 45, Yogyakarta\nTel: 0812-3456-7890',
+      'receipt_header_hint':
+          'Example:\nBIEN POS\nJl. Malioboro No. 45, Yogyakarta\nTel: 0812-3456-7890',
       'cashier_default_name': 'Default Cashier Name',
       'receipt_footer': 'Receipt Footer (Thank You Message)',
       'receipt_footer_hint': 'Example:\n--- Thank You for Your Visit ---',

@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../providers/product_provider.dart';
 import '../providers/language_provider.dart';
 import '../models/product.dart';
+import '../widgets/product_image_view.dart';
+import '../utils/image_picker_helper.dart';
 
 class ProductsScreen extends StatelessWidget {
   const ProductsScreen({Key? key}) : super(key: key);
@@ -31,18 +33,58 @@ class ProductsScreen extends StatelessWidget {
       body: Column(
         children: [
           // Search & Filter Bar
-          Padding(
+          Container(
             padding: const EdgeInsets.all(12.0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: langProvider.tr('search_product_sku_hint'),
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-              ),
-              onChanged: (val) => productProvider.setSearchQuery(val),
+            color: Colors.white,
+            child: Column(
+              children: [
+                TextField(
+                  decoration: InputDecoration(
+                    hintText: langProvider.tr('search_product_sku_hint'),
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor: Colors.grey.shade100,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  onChanged: (val) => productProvider.setSearchQuery(val),
+                ),
+                const SizedBox(height: 8),
+
+                // Category Horizontal ListView
+                SizedBox(
+                  height: 38,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: productProvider.categories.length,
+                    itemBuilder: (context, index) {
+                      final cat = productProvider.categories[index];
+                      final isSelected = productProvider.selectedCategory.toString() == cat.id.toString();
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: ChoiceChip(
+                          label: Text(cat.getLocalizedLabel(langProvider)),
+                          selected: isSelected,
+                          selectedColor: Colors.indigo,
+                          labelStyle: TextStyle(
+                            color: isSelected ? Colors.white : Colors.black87,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          ),
+                          onSelected: (selected) {
+                            if (selected) productProvider.setCategory(cat.id);
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
+
 
           // Products ListView
           Expanded(
@@ -52,30 +94,15 @@ class ProductsScreen extends StatelessWidget {
               separatorBuilder: (context, index) => const Divider(),
               itemBuilder: (context, index) {
                 final product = productProvider.filteredProducts[index];
-                final isUrl = product.imageUrl.startsWith('http://') || product.imageUrl.startsWith('https://');
-
                 return ListTile(
                   leading: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: isUrl
-                        ? Image.network(
-                            product.imageUrl,
-                            width: 50,
-                            height: 50,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              width: 50,
-                              height: 50,
-                              color: Colors.indigo.shade50,
-                              child: const Icon(Icons.fastfood, color: Colors.indigo),
-                            ),
-                          )
-                        : Container(
-                            width: 50,
-                            height: 50,
-                            color: Colors.indigo.shade50,
-                            child: const Icon(Icons.image, color: Colors.indigo),
-                          ),
+                    child: ProductImageView(
+                      imageUrl: product.imageUrl,
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                   title: Text(product.getLocalizedName(langProvider), style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(
@@ -269,27 +296,66 @@ class ProductsScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(langProvider.tr('product_photo'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: imageCtrl,
-                            decoration: InputDecoration(
-                              labelText: langProvider.tr('url_file_path'),
-                              hintText: langProvider.tr('photo_hint'),
-                              prefixIcon: const Icon(Icons.link, size: 20),
-                            ),
-                          ),
                           const SizedBox(height: 8),
-                          ElevatedButton.icon(
-                            icon: const Icon(Icons.file_upload_outlined, size: 16),
-                            label: Text(langProvider.tr('select_from_device'), style: const TextStyle(fontSize: 12)),
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.indigo.shade50, foregroundColor: Colors.indigo),
-                            onPressed: () {
-                              imageCtrl.text = 'file:///sdcard/Download/produk_sample_${DateTime.now().millisecondsSinceEpoch % 1000}.jpg';
-                              setState(() {});
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(langProvider.tr('photo_selected_snack'))),
-                              );
-                            },
+                          Row(
+                            children: [
+                              InkWell(
+                                onTap: () async {
+                                  final picked = await ImagePickerHelper.pickImage(
+                                    context: context,
+                                    currentUrl: imageCtrl.text,
+                                  );
+                                  if (picked != null && picked.isNotEmpty) {
+                                    imageCtrl.text = picked;
+                                    setState(() {});
+                                  }
+                                },
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: ProductImageView(
+                                    imageUrl: imageCtrl.text,
+                                    width: 54,
+                                    height: 54,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextField(
+                                  controller: imageCtrl,
+                                  onChanged: (_) => setState(() {}),
+                                  decoration: InputDecoration(
+                                    labelText: langProvider.tr('url_file_path'),
+                                    hintText: langProvider.tr('photo_hint'),
+                                    prefixIcon: const Icon(Icons.link, size: 20),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              ElevatedButton.icon(
+                                icon: const Icon(Icons.file_upload_outlined, size: 16),
+                                label: Text(langProvider.tr('select_from_device'), style: const TextStyle(fontSize: 12)),
+                                style: ElevatedButton.styleFrom(backgroundColor: Colors.indigo, foregroundColor: Colors.white),
+                                onPressed: () async {
+                                  final picked = await ImagePickerHelper.pickImage(
+                                    context: context,
+                                    currentUrl: imageCtrl.text,
+                                  );
+                                  if (picked != null && picked.isNotEmpty) {
+                                    imageCtrl.text = picked;
+                                    setState(() {});
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(langProvider.tr('photo_success_snack'))),
+                                    );
+                                  }
+                                },
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -304,14 +370,17 @@ class ProductsScreen extends StatelessWidget {
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.indigo, foregroundColor: Colors.white),
                 onPressed: () {
                   if (nameCtrl.text.isNotEmpty && priceCtrl.text.isNotEmpty) {
+                    final provider = Provider.of<ProductProvider>(context, listen: false);
                     final sellPrice = double.tryParse(priceCtrl.text) ?? 10000;
                     final costPrice = double.tryParse(costCtrl.text) ?? (sellPrice * 0.6);
+                    final skuText = skuCtrl.text.trim();
+                    final resolvedCatId = provider.resolveCategoryIdFromSku(skuText, 1);
                     final newProd = Product(
                       id: DateTime.now().millisecondsSinceEpoch,
-                      categoryId: 1,
+                      categoryId: resolvedCatId,
                       name: nameCtrl.text.trim(),
                       variant: variantCtrl.text.trim(),
-                      sku: skuCtrl.text.trim(),
+                      sku: skuText,
                       barcode: '899${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}',
                       stockQty: int.tryParse(stockCtrl.text) ?? 100,
                       unit: unitCtrl.text.trim().isNotEmpty ? unitCtrl.text.trim() : 'Porsi',
@@ -321,7 +390,7 @@ class ProductsScreen extends StatelessWidget {
                           ? imageCtrl.text.trim()
                           : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
                     );
-                    Provider.of<ProductProvider>(context, listen: false).addProduct(newProd);
+                    provider.addProduct(newProd);
                     Navigator.pop(context);
                   }
                 },
@@ -452,16 +521,44 @@ class ProductsScreen extends StatelessWidget {
                               Text(langProvider.tr('change_photo_device'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.indigo)),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          TextField(
-                            controller: imageCtrl,
-                            onChanged: (_) => setState(() {}),
-                            decoration: InputDecoration(
-                              labelText: langProvider.tr('url_file_path'),
-                              hintText: langProvider.tr('photo_hint'),
-                              border: const OutlineInputBorder(),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              InkWell(
+                                onTap: () async {
+                                  final picked = await ImagePickerHelper.pickImage(
+                                    context: context,
+                                    currentUrl: imageCtrl.text,
+                                  );
+                                  if (picked != null && picked.isNotEmpty) {
+                                    imageCtrl.text = picked;
+                                    setState(() {});
+                                  }
+                                },
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: ProductImageView(
+                                    imageUrl: imageCtrl.text,
+                                    width: 60,
+                                    height: 60,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextField(
+                                  controller: imageCtrl,
+                                  onChanged: (_) => setState(() {}),
+                                  decoration: InputDecoration(
+                                    labelText: langProvider.tr('url_file_path'),
+                                    hintText: langProvider.tr('photo_hint'),
+                                    border: const OutlineInputBorder(),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 10),
                           Row(
@@ -473,12 +570,18 @@ class ProductsScreen extends StatelessWidget {
                                   backgroundColor: Colors.indigo,
                                   foregroundColor: Colors.white,
                                 ),
-                                onPressed: () {
-                                  imageCtrl.text = 'file:///storage/emulated/0/DCIM/Camera/produk_${product.id}.jpg';
-                                  setState(() {});
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(langProvider.tr('photo_success_snack'))),
+                                onPressed: () async {
+                                  final picked = await ImagePickerHelper.pickImage(
+                                    context: context,
+                                    currentUrl: imageCtrl.text,
                                   );
+                                  if (picked != null && picked.isNotEmpty) {
+                                    imageCtrl.text = picked;
+                                    setState(() {});
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(langProvider.tr('photo_success_snack'))),
+                                    );
+                                  }
                                 },
                               ),
                             ],
@@ -504,12 +607,15 @@ class ProductsScreen extends StatelessWidget {
                 ),
                 onPressed: () {
                   if (nameCtrl.text.isNotEmpty && priceCtrl.text.isNotEmpty) {
+                    final provider = Provider.of<ProductProvider>(context, listen: false);
+                    final skuText = skuCtrl.text.trim();
+                    final resolvedCatId = provider.resolveCategoryIdFromSku(skuText, product.categoryId);
                     final updatedProduct = Product(
                       id: product.id,
-                      categoryId: product.categoryId,
+                      categoryId: resolvedCatId,
                       name: nameCtrl.text.trim(),
                       variant: variantCtrl.text.trim(),
-                      sku: skuCtrl.text.trim(),
+                      sku: skuText,
                       barcode: barcodeCtrl.text.trim(),
                       stockQty: int.tryParse(stockCtrl.text) ?? product.stockQty,
                       unit: unitCtrl.text.trim().isNotEmpty ? unitCtrl.text.trim() : product.unit,
@@ -518,7 +624,7 @@ class ProductsScreen extends StatelessWidget {
                       imageUrl: imageCtrl.text.trim().isNotEmpty ? imageCtrl.text.trim() : product.imageUrl,
                     );
 
-                    Provider.of<ProductProvider>(context, listen: false).updateProduct(product.id, updatedProduct);
+                    provider.updateProduct(product.id, updatedProduct);
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(langProvider.tr('product_updated_snack', args: {'name': updatedProduct.name}))),

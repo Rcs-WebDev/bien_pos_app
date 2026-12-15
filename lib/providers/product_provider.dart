@@ -105,14 +105,60 @@ class ProductProvider with ChangeNotifier {
 
   List<Product> get filteredProducts {
     return _products.where((product) {
-      final matchesCategory = _selectedCategory == 'all' || product.categoryId == _selectedCategory;
+      final skuUpper = product.sku.toUpperCase();
+      final selectedCatStr = _selectedCategory.toString();
+      bool matchesCategory = false;
+
+      if (selectedCatStr == 'all') {
+        matchesCategory = true;
+      } else if (selectedCatStr == '1') {
+        // Makanan filter (categoryId 1, or SKU containing MAKAN or PROD)
+        matchesCategory = product.categoryId == 1 ||
+            product.categoryId == '1' ||
+            skuUpper.contains('MAKAN') ||
+            skuUpper.contains('PROD');
+      } else if (selectedCatStr == '2') {
+        // Minuman filter (categoryId 2, or SKU containing MINUM)
+        matchesCategory = product.categoryId == 2 ||
+            product.categoryId == '2' ||
+            skuUpper.contains('MINUM');
+      } else if (selectedCatStr == '3') {
+        // Cemilan filter (categoryId 3, or SKU containing CEMIL)
+        matchesCategory = product.categoryId == 3 ||
+            product.categoryId == '3' ||
+            skuUpper.contains('CEMIL');
+      } else if (selectedCatStr == '4') {
+        // Paket Hemat filter (categoryId 4, or SKU containing PAKET)
+        matchesCategory = product.categoryId == 4 ||
+            product.categoryId == '4' ||
+            skuUpper.contains('PAKET');
+      } else {
+        matchesCategory = product.categoryId == _selectedCategory;
+      }
+
       final matchesSearch = _searchQuery.isEmpty ||
           product.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           product.sku.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           product.barcode.contains(_searchQuery);
+
       return matchesCategory && matchesSearch;
     }).toList();
   }
+
+  int resolveCategoryIdFromSku(String sku, dynamic currentCategoryId) {
+    final skuUpper = sku.trim().toUpperCase();
+    if (skuUpper.contains('MINUM')) return 2;
+    if (skuUpper.contains('CEMIL')) return 3;
+    if (skuUpper.contains('PAKET')) return 4;
+    if (skuUpper.contains('MAKAN') || skuUpper.contains('PROD')) return 1;
+    if (currentCategoryId is int) return currentCategoryId;
+    if (currentCategoryId == '1') return 1;
+    if (currentCategoryId == '2') return 2;
+    if (currentCategoryId == '3') return 3;
+    if (currentCategoryId == '4') return 4;
+    return 1;
+  }
+
 
   ProductProvider() {
     initProducts();

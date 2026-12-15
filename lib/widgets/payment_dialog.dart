@@ -15,12 +15,14 @@ class PaymentDialog extends StatefulWidget {
 
 class _PaymentDialogState extends State<PaymentDialog> {
   final TextEditingController _tenderedController = TextEditingController();
+  final TextEditingController _customerController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     final posProvider = Provider.of<PosProvider>(context, listen: false);
     _tenderedController.text = posProvider.totalAmount.toInt().toString();
+    _customerController.text = posProvider.customerName;
   }
 
   @override
@@ -71,9 +73,16 @@ class _PaymentDialogState extends State<PaymentDialog> {
               ),
 
               // Input Nama Customer
-              Text(langProvider.tr('customer_name'), style: const TextStyle(fontWeight: FontWeight.bold)),
+              Row(
+                children: [
+                  Text(langProvider.tr('customer_name'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(width: 4),
+                  const Text('*', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                ],
+              ),
               const SizedBox(height: 8),
               TextField(
+                controller: _customerController,
                 decoration: InputDecoration(
                   hintText: langProvider.tr('customer_name_hint'),
                   prefixIcon: const Icon(Icons.person_outline, size: 20),
@@ -189,6 +198,19 @@ class _PaymentDialogState extends State<PaymentDialog> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           onPressed: () async {
+            final customerName = _customerController.text.trim();
+            if (customerName.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(langProvider.tr('customer_required_err')),
+                  backgroundColor: Colors.red.shade700,
+                  behavior: SnackBarBehavior.floating,
+                  duration: const Duration(seconds: 3),
+                ),
+              );
+              return;
+            }
+            posProvider.setCustomerName(customerName);
             final tx = await posProvider.submitPayment(productProvider);
             if (tx != null) {
               Navigator.pop(context); // Close Payment Dialog

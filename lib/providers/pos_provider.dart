@@ -11,12 +11,12 @@ import 'product_provider.dart';
 
 class PosProvider with ChangeNotifier {
   final List<CartItem> _cart = [];
-  String _orderType = 'DINE-IN (1 Pax)';
+  String _orderType = 'DINE-IN';
   String _orderNotes = '';
   double _discount = 0.0;
   double _shippingFee = 0.0;
   String _cashierName = 'bien';
-  String _customerName = 'Pelanggan Umum';
+  String _customerName = '';
   String _selectedPaymentMethod = 'CASH';
   double _tenderedAmount = 0.0;
   PosTransaction? _activeTransaction;
@@ -41,12 +41,16 @@ class PosProvider with ChangeNotifier {
   List<ShiftClosing> get shiftClosingsHistory => _shiftClosingsHistory;
 
   int get totalItemsCount => _cart.fold(0, (sum, item) => sum + item.qty);
-  double get subtotalAmount => _cart.fold(0.0, (sum, item) => sum + item.subtotal);
+  double get subtotalAmount =>
+      _cart.fold(0.0, (sum, item) => sum + item.subtotal);
   double get totalAmount {
-    final afterDiscount = (subtotalAmount - _discount).clamp(0.0, double.infinity);
+    final afterDiscount =
+        (subtotalAmount - _discount).clamp(0.0, double.infinity);
     return afterDiscount + _shippingFee;
   }
-  double get changeAmount => (_tenderedAmount - totalAmount).clamp(0.0, double.infinity);
+
+  double get changeAmount =>
+      (_tenderedAmount - totalAmount).clamp(0.0, double.infinity);
 
   PosProvider() {
     initData();
@@ -58,83 +62,35 @@ class PosProvider with ChangeNotifier {
     _shiftClosingsHistory = await StorageService.getShiftClosings();
 
     final receiptSettings = await StorageService.getReceiptSettings();
-    if (receiptSettings['cashierName'] != null && receiptSettings['cashierName']!.isNotEmpty) {
+    if (receiptSettings['cashierName'] != null &&
+        receiptSettings['cashierName']!.isNotEmpty) {
       _cashierName = receiptSettings['cashierName']!;
     }
 
-    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
-
-    if (_transactionsHistory.isEmpty) {
-      _transactionsHistory = [
-        PosTransaction(
-          id: 1,
-          transactionNo: '8FC126081500000001',
-          cashierName: 'bien',
-          orderType: 'DINE-IN (1 Pax)',
-          totalItems: 3,
-          subtotal: 39000,
-          discount: 0,
-          shippingFee: 0,
-          tax: 0,
-          totalAmount: 39000,
-          paymentMethod: 'CASH',
-          tenderedAmount: 50000,
-          changeAmount: 11000,
-          status: 'SUKSES',
-          createdAt: '$today 14:20:11',
-          dateStr: today,
-          items: [
-            {'id': 1, 'name': 'Baso Aci', 'sell_price': 13000, 'qty': 3}
-          ],
-        ),
-        PosTransaction(
-          id: 2,
-          transactionNo: '8FC126081500000002',
-          cashierName: 'Siti Rahma',
-          orderType: 'TAKEAWAY',
-          totalItems: 2,
-          subtotal: 43000,
-          discount: 0,
-          shippingFee: 0,
-          tax: 0,
-          totalAmount: 43000,
-          paymentMethod: 'QRIS_BCA',
-          tenderedAmount: 43000,
-          changeAmount: 0,
-          status: 'SUKSES',
-          createdAt: '$today 16:45:00',
-          dateStr: today,
-          items: [
-            {'id': 2, 'name': 'Ayam Goreng Sambal Ijo', 'sell_price': 25000, 'qty': 1},
-            {'id': 4, 'name': 'Kopi Susu Gula Aren', 'sell_price': 18000, 'qty': 1}
-          ],
-        )
-      ];
+    // Clean up any previously saved mock dummy transactions
+    bool hasDummyTx = _transactionsHistory.any((tx) =>
+        tx.transactionNo == '8FC126081500000001' || tx.transactionNo == '8FC126081500000002');
+    if (hasDummyTx) {
+      _transactionsHistory.removeWhere((tx) =>
+          tx.transactionNo == '8FC126081500000001' || tx.transactionNo == '8FC126081500000002');
       await StorageService.saveTransactions(_transactionsHistory);
     }
 
-    if (_cashFlowHistory.isEmpty) {
-      _cashFlowHistory = [
-        CashFlow(
-          id: 1,
-          date: '$today 09:00',
-          type: 'Kas Masuk',
-          amount: 500000,
-          cashier: 'bien',
-          notes: 'Modal awal laci kasir (Float balance)',
-        ),
-        CashFlow(
-          id: 2,
-          date: '$today 18:00',
-          type: 'Kas Keluar',
-          amount: 50000,
-          cashier: 'bien',
-          notes: 'Beli galon air minum resto',
-        )
-      ];
+    // Clean up any previously saved mock dummy cash flow entries
+    bool hasDummyCf = _cashFlowHistory.any((cf) =>
+        cf.notes.contains('Modal awal laci kasir') || cf.notes.contains('Beli galon air'));
+    if (hasDummyCf) {
+      _cashFlowHistory.removeWhere((cf) =>
+          cf.notes.contains('Modal awal laci kasir') || cf.notes.contains('Beli galon air'));
       await StorageService.saveCashFlow(_cashFlowHistory);
     }
 
+    notifyListeners();
+  }
+
+  Future<void> clearAllTransactionsHistory() async {
+    _transactionsHistory.clear();
+    await StorageService.saveTransactions(_transactionsHistory);
     notifyListeners();
   }
 
@@ -145,7 +101,7 @@ class PosProvider with ChangeNotifier {
   }
 
   void setCustomerName(String name) {
-    _customerName = name.isEmpty ? 'Pelanggan Umum' : name;
+    _customerName = name;
     notifyListeners();
   }
 
@@ -180,7 +136,7 @@ class PosProvider with ChangeNotifier {
     _discount = 0.0;
     _shippingFee = 0.0;
     _orderNotes = '';
-    _customerName = 'Pelanggan Umum';
+    _customerName = '';
     notifyListeners();
   }
 
@@ -213,12 +169,14 @@ class PosProvider with ChangeNotifier {
     final randomId = Random().nextInt(900000000) + 100000000;
     final txNo = '8FC$dateStr$randomId';
 
-    final cartItemsMap = _cart.map((item) => {
-      'id': item.product.id,
-      'name': item.product.name,
-      'sell_price': item.product.sellPrice,
-      'qty': item.qty,
-    }).toList();
+    final cartItemsMap = _cart
+        .map((item) => {
+              'id': item.product.id,
+              'name': item.product.name,
+              'sell_price': item.product.sellPrice,
+              'qty': item.qty,
+            })
+        .toList();
 
     final txData = PosTransaction(
       id: DateTime.now().millisecondsSinceEpoch,
@@ -253,7 +211,8 @@ class PosProvider with ChangeNotifier {
     return txData;
   }
 
-  Future<void> addCashFlowEntry(String type, double amount, String notes) async {
+  Future<void> addCashFlowEntry(
+      String type, double amount, String notes) async {
     final now = DateTime.now();
     final entry = CashFlow(
       id: DateTime.now().millisecondsSinceEpoch,
@@ -272,18 +231,27 @@ class PosProvider with ChangeNotifier {
   Future<ShiftClosing> closeShift(String notes, double commissionRate) async {
     final now = DateTime.now();
     final todayStr = DateFormat('yyyy-MM-dd').format(now);
-    final shiftNo = 'SHIFT-${DateFormat('yyyyMMdd').format(now)}-${Random().nextInt(900) + 100}';
+    final shiftNo =
+        'SHIFT-${DateFormat('yyyyMMdd').format(now)}-${Random().nextInt(900) + 100}';
 
-    final shiftTx = _transactionsHistory.where((tx) =>
-      tx.cashierName == _cashierName && tx.dateStr == todayStr
-    ).toList();
+    final shiftTx = _transactionsHistory
+        .where((tx) => tx.cashierName == _cashierName && tx.dateStr == todayStr)
+        .toList();
 
     final totalSales = shiftTx.fold(0.0, (sum, tx) => sum + tx.totalAmount);
-    final cashSales = shiftTx.where((tx) => tx.paymentMethod == 'CASH').fold(0.0, (sum, tx) => sum + tx.totalAmount);
-    final qrisSales = shiftTx.where((tx) => tx.paymentMethod.contains('QRIS')).fold(0.0, (sum, tx) => sum + tx.totalAmount);
-    final transferSales = shiftTx.where((tx) => tx.paymentMethod == 'TRANSFER').fold(0.0, (sum, tx) => sum + tx.totalAmount);
+    final cashSales = shiftTx
+        .where((tx) => tx.paymentMethod == 'CASH')
+        .fold(0.0, (sum, tx) => sum + tx.totalAmount);
+    final qrisSales = shiftTx
+        .where((tx) => tx.paymentMethod.contains('QRIS'))
+        .fold(0.0, (sum, tx) => sum + tx.totalAmount);
+    final transferSales = shiftTx
+        .where((tx) => tx.paymentMethod == 'TRANSFER')
+        .fold(0.0, (sum, tx) => sum + tx.totalAmount);
     final voidCount = shiftTx.where((tx) => tx.status == 'VOID').length;
-    final voidTotal = shiftTx.where((tx) => tx.status == 'VOID').fold(0.0, (sum, tx) => sum + tx.totalAmount);
+    final voidTotal = shiftTx
+        .where((tx) => tx.status == 'VOID')
+        .fold(0.0, (sum, tx) => sum + tx.totalAmount);
 
     final commissionEarned = totalSales * (commissionRate / 100);
 

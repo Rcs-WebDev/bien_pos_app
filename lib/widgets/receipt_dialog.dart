@@ -68,9 +68,16 @@ class _ReceiptDialogState extends State<ReceiptDialog> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.yellow.shade50.withOpacity(0.4),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey.shade300),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: Column(
                         children: [
@@ -96,13 +103,21 @@ class _ReceiptDialogState extends State<ReceiptDialog> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('${langProvider.tr("cashier")}: ${widget.transaction.cashierName}',
-                                  style: const TextStyle(fontSize: 11)),
-                              Text(
-                                  '${langProvider.tr("customer")}: ${widget.transaction.customerName}',
-                                  style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold)),
+                              Expanded(
+                                child: Text('${langProvider.tr("cashier")}: ${widget.transaction.cashierName}',
+                                    style: const TextStyle(fontSize: 11),
+                                    overflow: TextOverflow.ellipsis),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                    '${langProvider.tr("customer")}: ${widget.transaction.customerName}',
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold),
+                                    overflow: TextOverflow.ellipsis),
+                              ),
                             ],
                           ),
                           Row(
@@ -167,14 +182,29 @@ class _ReceiptDialogState extends State<ReceiptDialog> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                  '${langProvider.tr("payment_method")}: ${widget.transaction.paymentMethod}',
+                              Text(langProvider.tr("payment_method"),
+                                  style: const TextStyle(fontSize: 11)),
+                              Flexible(
+                                child: Text(widget.transaction.paymentMethod,
+                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                                    textAlign: TextAlign.right,
+                                    overflow: TextOverflow.ellipsis),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(langProvider.tr("amount_paid_rp"),
                                   style: const TextStyle(fontSize: 11)),
                               Text(
-                                  '${langProvider.tr("amount_paid_rp")}: ${currencyFormatter.format(widget.transaction.tenderedAmount)}',
+                                  currencyFormatter
+                                      .format(widget.transaction.tenderedAmount),
                                   style: const TextStyle(fontSize: 11)),
                             ],
                           ),
+                          const SizedBox(height: 3),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [

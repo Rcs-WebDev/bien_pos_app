@@ -86,6 +86,18 @@ class BluetoothPrinterService {
             onPressed: () => Navigator.pop(ctx),
             child: Text(langProvider.tr('cancel')),
           ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            label: Text(langProvider.tr('simulate_print')),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.teal.shade800,
+              side: BorderSide(color: Colors.teal.shade600),
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              simulatePrint(context, transaction, copyCount: copyCount);
+            },
+          ),
           ElevatedButton.icon(
             icon: const Icon(Icons.settings_bluetooth, size: 18),
             label: Text(langProvider.tr('pair_on_phone')),
@@ -124,6 +136,35 @@ class BluetoothPrinterService {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  /// Simulated print execution to verify data payload without requiring a physical printer
+  void simulatePrint(BuildContext context, PosTransaction transaction, {int copyCount = 1}) {
+    final langProvider = Provider.of<LanguageProvider>(context, listen: false);
+    final copyText = copyCount > 1
+        ? langProvider.tr('print_copy', args: {'count': copyCount.toString()})
+        : langProvider.tr('print_receipt');
+    final txNo = transaction.transactionNo.length > 12
+        ? '${transaction.transactionNo.substring(0, 12)}...'
+        : transaction.transactionNo;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.verified, color: Colors.white),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                langProvider.tr('simulate_print_success', args: {'copyText': copyText, 'no': txNo}),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.teal.shade700,
+        duration: const Duration(seconds: 4),
       ),
     );
   }

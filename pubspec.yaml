@@ -1,7 +1,7 @@
 name: bien_pos_app
 description: "Bien POS - Modern Point of Sale Application written in Flutter Native (Dart)"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -13,6 +13,8 @@ dependencies:
   shared_preferences: ^2.2.3
   intl: ^0.19.0
   google_fonts: ^6.2.1
+  image_picker: ^1.1.2
+  permission_handler: ^11.3.1
 
 dev_dependencies:
   flutter_test:

@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../models/product.dart';
 import '../providers/language_provider.dart';
 
+import 'product_image_view.dart';
+
 class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback onTap;
@@ -21,7 +23,7 @@ class ProductCard extends StatelessWidget {
 
     return Card(
       elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -33,25 +35,9 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: Builder(
-                      builder: (context) {
-                        final isUrl = product.imageUrl.startsWith('http://') || product.imageUrl.startsWith('https://');
-                        if (isUrl) {
-                          return Image.network(
-                            product.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: Colors.indigo.shade50,
-                              child: const Icon(Icons.fastfood, size: 40, color: Colors.indigo),
-                            ),
-                          );
-                        } else {
-                          return Container(
-                            color: Colors.indigo.shade50,
-                            child: const Icon(Icons.image, size: 40, color: Colors.indigo),
-                          );
-                        }
-                      },
+                    child: ProductImageView(
+                      imageUrl: product.imageUrl,
+                      fit: BoxFit.cover,
                     ),
                   ),
                   Positioned(
