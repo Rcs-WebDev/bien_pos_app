@@ -33,6 +33,11 @@ jobs:
         run: flutter test
         continue-on-error: true
 
+      - name: Use local debug keystore
+        run: |
+          mkdir -p ~/.android
+          cp android/app/debug.keystore ~/.android/debug.keystore
+
       - name: Build release APK
         run: flutter build apk --release --build-number ${{ github.run_number }}
 
